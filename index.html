@@ -8,431 +8,100 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --bg-dark: #071324;
-            --deep-blue: #0F294A;
-            --ocean-blue: #1D4ED8;
+            --bg-deepest: #071324;
+            --bg-navy: #0F294A;
             --emerald: #10B981;
-            --mint: #6EE7B7;
-            --sky: #7DD3FC;
-            --text-light: #F8FAFC;
+            --mint-glow: #6EE7B7;
+            --sky-glow: #7DD3FC;
+            --text-primary: #F8FAFC;
+            --text-muted: #CBD5E1;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             min-height: 100vh;
-            background: radial-gradient(circle at top left, #133863, var(--bg-dark) 75%);
-            color: var(--text-light);
+            background: radial-gradient(circle at 15% 15%, #133863 0%, var(--bg-navy) 38%, var(--bg-deepest) 85%);
+            color: var(--text-primary);
             font-family: 'Nunito', sans-serif;
             overflow-x: hidden;
-            position: relative;
         }
 
-        /* Ambient Glowing Orbs */
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(60px);
-            z-index: 0;
-            pointer-events: none;
-            animation: floatOrb 9s infinite ease-in-out alternate;
-        }
+        .orb { position: fixed; border-radius: 50%; filter: blur(65px); z-index: 0; animation: floatOrb 10s infinite alternate; pointer-events: none; }
+        .orb-1 { width: 340px; height: 340px; background: rgba(16, 185, 129, 0.28); top: -90px; left: -90px; }
+        .orb-2 { width: 420px; height: 420px; background: rgba(29, 78, 216, 0.32); bottom: -110px; right: -110px; animation-delay: -4s; }
+        .orb-3 { width: 260px; height: 260px; background: rgba(110, 231, 183, 0.16); top: 45%; left: 55%; animation-delay: -2s; }
+        @keyframes floatOrb { to { transform: translate(28px, -28px) scale(1.12); } }
 
-        .orb-1 {
-            width: 340px;
-            height: 340px;
-            background: rgba(16, 185, 129, 0.25);
-            top: -80px;
-            left: -80px;
-        }
+        #magicDust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-        .orb-2 {
-            width: 400px;
-            height: 400px;
-            background: rgba(29, 78, 216, 0.28);
-            bottom: -100px;
-            right: -100px;
-            animation-delay: -4s;
-        }
+        .step-dots { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 50; background: rgba(15, 41, 74, 0.85); padding: 10px 20px; border-radius: 999px; border: 1.5px solid rgba(110, 231, 183, 0.35); backdrop-filter: blur(10px); }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--mint-glow); transform: scale(1.32); box-shadow: 0 0 12px var(--emerald); }
 
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, -30px) scale(1.12); }
-        }
+        .page { display: none; min-height: 100vh; padding: 5.5rem 1.25rem 3.5rem; position: relative; z-index: 2; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: pageReveal 0.45s ease; max-width: 1100px; margin: 0 auto; }
+        .page.active { display: flex; }
+        @keyframes pageReveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Floating Magic Dust Canvas */
-        #magicDust {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
+        h1 { font-family: 'Pacifico', cursive; font-size: clamp(2.3rem, 6vw, 4.3rem); background: linear-gradient(90deg, var(--mint-glow), var(--sky-glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.75rem; filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.28)); }
+        .subtitle { font-size: clamp(1.08rem, 2.4vw, 1.35rem); color: var(--text-muted); max-width: 660px; line-height: 1.6; margin-bottom: 1.8rem; font-weight: 700; }
 
-        /* Top Step Dots */
-        .step-dots {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 10px;
-            z-index: 50;
-            background: rgba(15, 41, 74, 0.7);
-            padding: 8px 16px;
-            border-radius: 999px;
-            border: 1px solid rgba(110, 231, 183, 0.25);
-            backdrop-filter: blur(8px);
-        }
+        .nav-group { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+        .btn { font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800; padding: 0.9rem 2.2rem; border-radius: 999px; border: none; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, var(--emerald), #0284C7); color: #FFF; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.42); }
+        .btn-primary:hover { transform: translateY(-3px) scale(1.03); }
+        .btn-back { background: rgba(15, 41, 74, 0.8); color: var(--mint-glow); border: 2px solid rgba(110, 231, 183, 0.45); }
+        .btn-back:hover { background: rgba(110, 231, 183, 0.16); transform: translateY(-2px); }
 
-        .dot {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.25);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
+        .cake-wrapper { margin: 1rem 0; cursor: pointer; transition: 0.3s; padding: 1rem; }
+        .candles-row { display: flex; justify-content: center; gap: 28px; margin-bottom: -4px; z-index: 5; position: relative; }
+        .candle { display: flex; flex-direction: column; align-items: center; }
+        .flame { width: 16px; height: 26px; background: radial-gradient(ellipse at bottom, #FFFBEB 15%, #FBBF24 55%, #F97316 95%); border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; box-shadow: 0 0 18px #FBBF24; animation: flicker 0.55s infinite alternate; transition: 0.3s; }
+        .flame.out { opacity: 0; transform: scale(0.1) translateY(-14px); }
+        @keyframes flicker { to { transform: scale(1.09) rotate(3deg); } }
+        .wick { width: 3px; height: 8px; background: #1E293B; }
+        .candle-num { font-family: 'Pacifico', cursive; font-size: 2.2rem; color: #FDE68A; background: linear-gradient(180deg, #34D399, #0284C7); padding: 4px 14px; border-radius: 10px; border: 2px solid #FDE68A; }
+        .cake-top { width: 215px; height: 64px; background: linear-gradient(180deg, #38BDF8, #1D4ED8); border-radius: 16px 16px 6px 6px; margin: 0 auto; box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.32); }
+        .cake-bottom { width: 280px; height: 80px; background: linear-gradient(180deg, #34D399, #10B981); border-radius: 16px 16px 12px 12px; margin: -4px auto 0; box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.32), 0 14px 30px rgba(0, 0, 0, 0.45); }
+        .cake-plate { width: 320px; max-width: 88vw; height: 14px; background: #F8FAFC; border-radius: 999px; margin: 0 auto; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+        .wish-status { margin-top: 1.15rem; color: var(--mint-glow); font-size: 1.18rem; font-weight: 800; min-height: 1.8rem; }
+        
+        #startBtn { display: none; }
+        .choice-arena { display: flex; gap: 1.5rem; justify-content: center; align-items: center; min-height: 170px; }
+        .btn-yes { background: linear-gradient(135deg, var(--emerald), #059669); color: white; padding: 1rem 2.6rem; z-index: 3; font-size: 1.25rem; }
+        .btn-no { background: rgba(15, 41, 74, 0.9); color: #E2E8F0; border: 2px solid rgba(125, 211, 252, 0.4); padding: 0.9rem 2rem; position: relative; z-index: 4; }
 
-        .dot.active {
-            background: var(--mint);
-            transform: scale(1.25);
-            box-shadow: 0 0 10px var(--emerald);
-        }
-
-        /* Page Container */
-        .page {
-            display: none;
-            min-height: 100vh;
-            padding: 5.5rem 1.5rem 3.5rem;
-            max-width: 1100px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            animation: fadeIn 0.55s ease;
-        }
-
-        .page.active {
-            display: flex;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(18px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 {
-            font-family: 'Pacifico', cursive;
-            font-size: clamp(2.5rem, 6.5vw, 4.4rem);
-            background: linear-gradient(90deg, var(--mint), var(--sky));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.75rem;
-            line-height: 1.25;
-            filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.25));
-        }
-
-        .subtitle {
-            font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-            font-weight: 700;
-            color: #CBD5E1;
-            max-width: 650px;
-            line-height: 1.6;
-            margin-bottom: 2rem;
-        }
-
-        /* Buttons */
-        .nav-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-            align-items: center;
-            margin-top: 2rem;
-        }
-
-        .btn {
-            font-family: 'Nunito', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 800;
-            padding: 0.9rem 2rem;
-            border-radius: 999px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            letter-spacing: 0.4px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--emerald), #0284C7);
-            color: #ffffff;
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.55);
-        }
-
-        .btn-back {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--mint);
-            border: 2px solid rgba(110, 231, 183, 0.4);
-        }
-
-        .btn-back:hover {
-            background: rgba(110, 231, 183, 0.15);
-            transform: translateY(-2px);
-        }
-
-        /* PAGE 1: Custom CSS 18th Birthday Cake */
-        .cake-wrapper {
-            margin: 1.5rem 0 1rem;
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.3s ease;
-            padding: 1rem;
-        }
-
-        .cake-wrapper:hover {
-            transform: scale(1.03);
-        }
-
-        .candles-row {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            margin-bottom: -4px;
-            position: relative;
-            z-index: 5;
-        }
-
-        .candle {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .flame {
-            width: 16px;
-            height: 26px;
-            background: radial-gradient(ellipse at bottom, #FFFBEB 15%, #FBBF24 55%, #F97316 95%);
-            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
-            box-shadow: 0 0 18px #FBBF24, 0 0 35px #F59E0B;
-            animation: flicker 0.6s infinite alternate;
-            transition: opacity 0.35s ease, transform 0.35s ease;
-        }
-
-        .flame.out {
-            opacity: 0;
-            transform: scale(0.1) translateY(-12px);
-        }
-
-        @keyframes flicker {
-            0% { transform: scale(1) rotate(-3deg); }
-            100% { transform: scale(1.08) rotate(3deg); }
-        }
-
-        .wick {
-            width: 3px;
-            height: 8px;
-            background: #1E293B;
-        }
-
-        .candle-num {
-            font-family: 'Pacifico', cursive;
-            font-size: 2.2rem;
-            line-height: 1;
-            color: #FDE68A;
-            text-shadow: 0 3px 10px rgba(245, 158, 11, 0.6);
-            background: linear-gradient(180deg, #34D399, #0284C7);
-            padding: 4px 12px;
-            border-radius: 10px;
-            border: 2px solid #FDE68A;
-        }
-
-        .cake-top {
-            width: 210px;
-            height: 62px;
-            background: linear-gradient(180deg, #38BDF8, #0284C7);
-            border-radius: 16px 16px 6px 6px;
-            margin: 0 auto;
-            position: relative;
-            box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.35);
-        }
-
-        .cake-bottom {
-            width: 275px;
-            height: 78px;
-            background: linear-gradient(180deg, #34D399, #059669);
-            border-radius: 16px 16px 12px 12px;
-            margin: -4px auto 0;
-            position: relative;
-            box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.35), 0 14px 30px rgba(0, 0, 0, 0.45);
-        }
-
-        .cake-plate {
-            width: 320px;
-            height: 14px;
-            background: #E2E8F0;
-            border-radius: 999px;
-            margin: 0 auto;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-        }
-
-        .wish-status {
-            margin-top: 1.2rem;
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--mint);
-            min-height: 1.8rem;
-        }
-
-        #startBtn {
-            display: none;
-            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.7); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* PAGE 2: Playful Yes / No */
-        .choice-arena {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            justify-content: center;
-            align-items: center;
-            min-height: 140px;
-            width: 100%;
-            max-width: 520px;
-            position: relative;
-        }
-
-        .btn-yes {
-            background: linear-gradient(135deg, #10B981, #059669);
-            color: white;
-            font-size: 1.25rem;
-            padding: 1rem 2.6rem;
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
-            z-index: 3;
-        }
-
-        .btn-yes:hover {
-            transform: scale(1.08);
-        }
-
-        .btn-no {
-            background: rgba(255, 255, 255, 0.12);
-            color: #E2E8F0;
-            border: 2px solid rgba(255, 255, 255, 0.25);
-            font-size: 1.1rem;
-            padding: 0.9rem 2rem;
-            position: relative;
-            transition: transform 0.22s ease, background 0.2s ease;
-            z-index: 4;
-        }
-
-        /* PAGES 3 & 4: Clean Label-Free Polaroids */
-        .scrapbook-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 2rem;
-            width: 100%;
-            margin: 1rem 0;
-        }
-
-        .polaroid {
-            background: #FFFFFF;
-            padding: 14px 14px 48px 14px;
-            border-radius: 4px;
-            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5);
-            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease;
-        }
-
+        .scrapbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; width: 100%; margin: 1.5rem 0; }
+        .polaroid { background: #FFFFFF; padding: 14px 14px 48px 14px; border-radius: 4px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52); transition: 0.35s; }
         .polaroid:nth-child(1) { transform: rotate(-3deg); }
         .polaroid:nth-child(2) { transform: rotate(2.5deg); }
         .polaroid:nth-child(3) { transform: rotate(-2deg); }
         .polaroid:nth-child(4) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.06) rotate(0deg); box-shadow: 0 24px 48px rgba(16, 185, 129, 0.38); z-index: 10; }
+        .photo-frame { width: 100%; aspect-ratio: 1 / 1; background: #0F294A; overflow: hidden; border-radius: 2px; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        .polaroid:hover {
-            transform: scale(1.06) rotate(0deg);
-            box-shadow: 0 24px 48px rgba(16, 185, 129, 0.35);
-            z-index: 10;
-        }
-
-        .photo-frame {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            background: #E2E8F0;
-            overflow: hidden;
-            border-radius: 2px;
-        }
-
-        .photo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        /* PAGE 5: Finale Letter */
-        .letter-card {
-            background: rgba(15, 41, 74, 0.78);
-            border: 2px solid rgba(110, 231, 183, 0.35);
-            border-radius: 24px;
-            padding: clamp(2rem, 5vw, 3.5rem);
-            max-width: 780px;
-            backdrop-filter: blur(14px);
-            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
-            text-align: center;
-        }
-
-        .letter-card p {
-            font-size: clamp(1.1rem, 2.3vw, 1.3rem);
-            font-weight: 700;
-            line-height: 1.85;
-            color: #F1F5F9;
-            margin-bottom: 1.5rem;
-        }
-
-        .signature {
-            font-family: 'Pacifico', cursive;
-            font-size: 1.8rem;
-            color: var(--mint);
-            margin-top: 1rem;
-        }
+        .letter-card { background: rgba(15, 41, 74, 0.82); border: 2px solid rgba(110, 231, 183, 0.42); border-radius: 24px; padding: clamp(2rem, 5vw, 3.5rem); max-width: 780px; backdrop-filter: blur(14px); box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55); text-align: center; }
+        .letter-card p { font-size: clamp(1.1rem, 2.3vw, 1.25rem); font-weight: 700; line-height: 1.85; color: #F1F5F9; margin-bottom: 1.5rem; text-align: left;}
+        .signature { font-family: 'Pacifico', cursive; font-size: 1.9rem; color: var(--mint-glow); margin-top: 1.5rem; text-align: right; }
     </style>
 </head>
 <body>
 
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
     <canvas id="magicDust"></canvas>
 
-    <!-- Page Indicator Dots -->
-    <div class="step-dots">
-        <div class="dot active" onclick="goToPage(1)" title="Cake"></div>
-        <div class="dot" onclick="goToPage(2)" title="Question"></div>
+    <nav class="step-dots">
+        <div class="dot active" onclick="goToPage(1)" title="Birthday Cake"></div>
+        <div class="dot" onclick="goToPage(2)" title="Quick Question"></div>
         <div class="dot" onclick="goToPage(3)" title="Memories 1"></div>
         <div class="dot" onclick="goToPage(4)" title="Memories 2"></div>
         <div class="dot" onclick="goToPage(5)" title="Birthday Letter"></div>
-    </div>
+    </nav>
 
-    <!-- PAGE 1: Interactive 18th Birthday Cake -->
+    <!-- PAGE 1: Cake -->
     <section id="page1" class="page active">
         <h1>Happy 18th Birthday, Veda!</h1>
         <p class="subtitle">Make a wish, Tulip... and tap the cake to blow out your candles! 🌷</p>
@@ -454,7 +123,6 @@
             <div class="cake-bottom"></div>
             <div class="cake-plate"></div>
         </div>
-
         <div class="wish-status" id="wishStatus">Tap the cake above 🎂</div>
 
         <div class="nav-group">
@@ -462,46 +130,36 @@
         </div>
     </section>
 
-    <!-- PAGE 2: Playful Question -->
+    <!-- PAGE 2: Question -->
     <section id="page2" class="page">
         <h1>Quick Question, Veda...</h1>
         <p class="subtitle">Are you ready to see why you're the bestest friend I could ever have? 🌷</p>
-
         <div class="choice-arena">
             <button class="btn btn-yes" onclick="goToPage(3)">YES! 💚</button>
             <button class="btn btn-no" id="noBtn">No</button>
         </div>
-
         <div class="nav-group">
-            <button class="btn btn-back" onclick="goToPage(1)">← Back to Cake</button>
+            <button class="btn btn-back" onclick="goToPage(1)">← Back</button>
         </div>
     </section>
 
-    <!-- PAGE 3: Scrapbook Part 1 (4 Clean Polaroids) -->
+    <!-- PAGE 3: Scrapbook 1 -->
     <section id="page3" class="page">
         <h1>Our Memories, Veda 🌷</h1>
         <p class="subtitle">Growing up with my favorite person</p>
 
         <div class="scrapbook-grid">
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="1000273836.jpg" alt="Memory 1">
-                </div>
+                <div class="photo-frame"><img src="photo1.jpg" alt="Memory 1"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo2.jpg" alt="Memory 2">
-                </div>
+                <div class="photo-frame"><img src="photo2.jpg" alt="Memory 2"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo3.jpg" alt="Memory 3">
-                </div>
+                <div class="photo-frame"><img src="photo3.jpg" alt="Memory 3"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo4.jpg" alt="Memory 4">
-                </div>
+                <div class="photo-frame"><img src="photo4.jpg" alt="Memory 4"></div>
             </div>
         </div>
 
@@ -511,31 +169,23 @@
         </div>
     </section>
 
-    <!-- PAGE 4: Scrapbook Part 2 (4 Clean Polaroids) -->
+    <!-- PAGE 4: Scrapbook 2 -->
     <section id="page4" class="page">
         <h1>18 &amp; Unstoppable ✨</h1>
         <p class="subtitle">Endless laughs &amp; secrets kept forever, Tulip</p>
 
         <div class="scrapbook-grid">
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo5.jpg" alt="Memory 5">
-                </div>
+                <div class="photo-frame"><img src="photo5.jpg" alt="Memory 5"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo6.jpg" alt="Memory 6">
-                </div>
+                <div class="photo-frame"><img src="photo6.jpg" alt="Memory 6"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo7.jpg" alt="Memory 7">
-                </div>
+                <div class="photo-frame"><img src="photo7.jpg" alt="Memory 7"></div>
             </div>
             <div class="polaroid">
-                <div class="photo-frame">
-                    <img src="photo8.jpg" alt="Memory 8">
-                </div>
+                <div class="photo-frame"><img src="photo8.jpg" alt="Memory 8"></div>
             </div>
         </div>
 
@@ -545,20 +195,17 @@
         </div>
     </section>
 
-    <!-- PAGE 5: Grand Finale Letter -->
+    <!-- PAGE 5: Letter -->
     <section id="page5" class="page">
         <h1>Tadaa! Happy 18th Birthday, Veda! 🌷</h1>
-
         <div class="letter-card">
             <p>Happy Birthday! 🎈 It’s crazy to think we’ve been best friends since we were kids, and somehow, you only mean more to me as the years go by. You are truly the bestest friend I could ever have in my life.</p>
             <p>You are the one person in this world I know I can tell absolutely anything to without a second thought. Thank you for being my completely safe space, my most trusted confidant, and the person who can always, without fail, make me smile. I’m so lucky to have grown up with you. Have the best day ever!</p>
             <div class="signature">Forever your best friend 💚💙</div>
         </div>
-
         <div class="nav-group">
             <button class="btn btn-back" onclick="goToPage(4)">← Back</button>
             <button class="btn btn-primary" onclick="fireConfetti()">More Confetti 🎉</button>
-            <button class="btn btn-back" onclick="resetCelebration()">Replay 🎂</button>
         </div>
     </section>
 
@@ -568,47 +215,25 @@
         function blowCandles() {
             if (candlesBlown) return;
             candlesBlown = true;
-
             document.getElementById('flame1').classList.add('out');
             document.getElementById('flame2').classList.add('out');
             document.getElementById('wishStatus').textContent = 'Wish made! ✨ Ready for your surprise?';
-            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('startBtn').style.display = 'inline-flex';
             fireConfetti();
-        }
-
-        function resetCelebration() {
-            candlesBlown = false;
-            document.getElementById('flame1').classList.remove('out');
-            document.getElementById('flame2').classList.remove('out');
-            document.getElementById('wishStatus').textContent = 'Tap the cake above 🎂';
-            document.getElementById('startBtn').style.display = 'none';
-            goToPage(1);
         }
 
         function goToPage(pageNumber) {
             document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
             document.getElementById('page' + pageNumber).classList.add('active');
-
             document.querySelectorAll('.dot').forEach((dot, idx) => {
                 dot.classList.toggle('active', idx + 1 === pageNumber);
             });
-
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if (pageNumber === 5) {
-                fireConfetti();
-            }
+            if (pageNumber === 5) fireConfetti();
         }
 
-        // Dodging "No" Button Logic
         const noBtn = document.getElementById('noBtn');
-        const noMessages = [
-            "Nice try! 😜",
-            "Wrong button, Tulip! 🌷",
-            "Not an option! 😂",
-            "Click YES! 💚",
-            "You can't catch me! ✨"
-        ];
+        const noMessages = ["Nice try! 😜", "Wrong button, Tulip! 🌷", "Not an option! 😂", "Click YES! 💚"];
         let noCount = 0;
 
         function dodgeButton() {
@@ -620,80 +245,37 @@
         }
 
         noBtn.addEventListener('mouseover', dodgeButton);
-        noBtn.addEventListener('touchstart', function(e) {
-            e.preventDefault();
-            dodgeButton();
-        });
-        noBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            dodgeButton();
-        });
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodgeButton(); });
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeButton(); });
 
-        // Confetti Celebration
         function fireConfetti() {
             if (typeof confetti !== 'function') return;
-            const colors = ['#10B981', '#34D399', '#38BDF8', '#1D4ED8', '#FDE047'];
-            confetti({
-                particleCount: 90,
-                spread: 80,
-                origin: { y: 0.6 },
-                colors: colors
-            });
+            confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#10B981', '#34D399', '#38BDF8', '#1D4ED8', '#FDE047'] });
         }
 
-        // Ambient Floating Magic Dust Particles
         const canvas = document.getElementById('magicDust');
         const ctx = canvas.getContext('2d');
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        const particles = [];
-        const dustColors = ['#6EE7B7', '#7DD3FC', '#FFFFFF'];
-
-        class Particle {
-            constructor() {
-                this.reset();
-            }
-            reset() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2.5 + 0.8;
-                this.speedX = (Math.random() - 0.5) * 0.7;
-                this.speedY = (Math.random() - 0.5) * 0.7;
-                this.color = dustColors[Math.floor(Math.random() * dustColors.length)];
-                this.alpha = Math.random() * 0.6 + 0.2;
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
-                    this.reset();
-                }
-            }
-            draw() {
-                ctx.globalAlpha = this.alpha;
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1;
-            }
-        }
-
-        for (let i = 0; i < 75; i++) {
-            particles.push(new Particle());
+        const particles = Array.from({length: 60}, () => createParticle());
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 0.5, speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5, alpha: Math.random() * 0.5 + 0.1
+            };
         }
 
         function animateDust() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#6EE7B7';
             particles.forEach(p => {
-                p.update();
-                p.draw();
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) Object.assign(p, createParticle());
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
             });
             requestAnimationFrame(animateDust);
         }
