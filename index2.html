@@ -3,330 +3,283 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy Birthday, Tulip! 🌷</title>
-    <!-- Google Fonts for artistic typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>Happy 18th Birthday, Veda! 🌷</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --deep-blue: #0A192F;
-            --ocean-blue: #172A45;
-            --emerald-green: #2E8B57;
-            --soft-green: #8FBC8F;
-            --gold-accent: #FFD700;
+            --bg-deepest: #071324;
+            --bg-navy: #0F294A;
+            --emerald: #10B981;
+            --mint-glow: #6EE7B7;
+            --sky-glow: #7DD3FC;
+            --text-primary: #F8FAFC;
+            --text-muted: #CBD5E1;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: radial-gradient(circle at top left, var(--ocean-blue), var(--deep-blue) 70%, #020c1b);
-            color: #e6f1ff;
-            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 15%, #133863 0%, var(--bg-navy) 38%, var(--bg-deepest) 85%);
+            color: var(--text-primary);
+            font-family: 'Nunito', sans-serif;
             overflow-x: hidden;
-            position: relative;
         }
 
-        /* Artistic Background Elements (Glowing Orbs) */
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(40px);
-            z-index: 0;
-            animation: float 10s infinite ease-in-out alternate;
-        }
-        .orb-1 {
-            width: 300px; height: 300px;
-            background: rgba(46, 139, 87, 0.3); /* Green glow */
-            top: -50px; left: -100px;
-        }
-        .orb-2 {
-            width: 400px; height: 400px;
-            background: rgba(30, 144, 255, 0.2); /* Blue glow */
-            bottom: 20%; right: -150px;
-            animation-delay: -5s;
-        }
+        .orb { position: fixed; border-radius: 50%; filter: blur(65px); z-index: 0; animation: floatOrb 10s infinite alternate; pointer-events: none; }
+        .orb-1 { width: 340px; height: 340px; background: rgba(16, 185, 129, 0.28); top: -90px; left: -90px; }
+        .orb-2 { width: 420px; height: 420px; background: rgba(29, 78, 216, 0.32); bottom: -110px; right: -110px; animation-delay: -4s; }
+        .orb-3 { width: 260px; height: 260px; background: rgba(110, 231, 183, 0.16); top: 45%; left: 55%; animation-delay: -2s; }
+        @keyframes floatOrb { to { transform: translate(28px, -28px) scale(1.12); } }
 
-        @keyframes float {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-50px) scale(1.1); }
-        }
+        #magicDust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
+        .step-dots { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 50; background: rgba(15, 41, 74, 0.85); padding: 10px 20px; border-radius: 999px; border: 1.5px solid rgba(110, 231, 183, 0.35); backdrop-filter: blur(10px); }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--mint-glow); transform: scale(1.32); box-shadow: 0 0 12px var(--emerald); }
 
-        /* Hero Section */
-        .hero {
-            text-align: center;
-            padding: 5rem 0;
-        }
+        .page { display: none; min-height: 100vh; padding: 5.5rem 1.25rem 3.5rem; position: relative; z-index: 2; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: pageReveal 0.45s ease; max-width: 1100px; margin: 0 auto; }
+        .page.active { display: flex; }
+        @keyframes pageReveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-        .hero h1 {
-            font-family: 'Alex Brush', cursive;
-            font-size: clamp(4rem, 10vw, 7rem);
-            background: linear-gradient(to right, #8FBC8F, #48D1CC);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
-            text-shadow: 0 0 30px rgba(143, 188, 143, 0.3);
-        }
+        h1 { font-family: 'Pacifico', cursive; font-size: clamp(2.3rem, 6vw, 4.3rem); background: linear-gradient(90deg, var(--mint-glow), var(--sky-glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.75rem; filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.28)); }
+        .subtitle { font-size: clamp(1.08rem, 2.4vw, 1.35rem); color: var(--text-muted); max-width: 660px; line-height: 1.6; margin-bottom: 1.8rem; font-weight: 700; }
 
-        .hero p {
-            font-size: 1.2rem;
-            font-weight: 300;
-            line-height: 1.8;
-            max-width: 700px;
-            margin: 0 auto;
-            color: #a8b2d1;
-            letter-spacing: 1px;
-        }
+        .nav-group { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+        .btn { font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800; padding: 0.9rem 2.2rem; border-radius: 999px; border: none; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, var(--emerald), #0284C7); color: #FFF; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.42); }
+        .btn-primary:hover { transform: translateY(-3px) scale(1.03); }
+        .btn-back { background: rgba(15, 41, 74, 0.8); color: var(--mint-glow); border: 2px solid rgba(110, 231, 183, 0.45); }
+        .btn-back:hover { background: rgba(110, 231, 183, 0.16); transform: translateY(-2px); }
 
-        .highlight {
-            color: var(--soft-green);
-            font-weight: 600;
-            font-style: italic;
-        }
+        .cake-wrapper { margin: 1rem 0; cursor: pointer; transition: 0.3s; padding: 1rem; }
+        .candles-row { display: flex; justify-content: center; gap: 28px; margin-bottom: -4px; z-index: 5; position: relative; }
+        .candle { display: flex; flex-direction: column; align-items: center; }
+        .flame { width: 16px; height: 26px; background: radial-gradient(ellipse at bottom, #FFFBEB 15%, #FBBF24 55%, #F97316 95%); border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; box-shadow: 0 0 18px #FBBF24; animation: flicker 0.55s infinite alternate; transition: 0.3s; }
+        .flame.out { opacity: 0; transform: scale(0.1) translateY(-14px); }
+        @keyframes flicker { to { transform: scale(1.09) rotate(3deg); } }
+        .wick { width: 3px; height: 8px; background: #1E293B; }
+        .candle-num { font-family: 'Pacifico', cursive; font-size: 2.2rem; color: #FDE68A; background: linear-gradient(180deg, #34D399, #0284C7); padding: 4px 14px; border-radius: 10px; border: 2px solid #FDE68A; }
+        .cake-top { width: 215px; height: 64px; background: linear-gradient(180deg, #38BDF8, #1D4ED8); border-radius: 16px 16px 6px 6px; margin: 0 auto; box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.32); }
+        .cake-bottom { width: 280px; height: 80px; background: linear-gradient(180deg, #34D399, #10B981); border-radius: 16px 16px 12px 12px; margin: -4px auto 0; box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.32), 0 14px 30px rgba(0, 0, 0, 0.45); }
+        .cake-plate { width: 320px; max-width: 88vw; height: 14px; background: #F8FAFC; border-radius: 999px; margin: 0 auto; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+        .wish-status { margin-top: 1.15rem; color: var(--mint-glow); font-size: 1.18rem; font-weight: 800; min-height: 1.8rem; }
+        
+        #startBtn { display: none; }
+        .choice-arena { display: flex; gap: 1.5rem; justify-content: center; align-items: center; min-height: 170px; }
+        .btn-yes { background: linear-gradient(135deg, var(--emerald), #059669); color: white; padding: 1rem 2.6rem; z-index: 3; font-size: 1.25rem; }
+        .btn-no { background: rgba(15, 41, 74, 0.9); color: #E2E8F0; border: 2px solid rgba(125, 211, 252, 0.4); padding: 0.9rem 2rem; position: relative; z-index: 4; }
 
-        /* Polaroid Scrapbook Section */
-        .scrapbook {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 3rem;
-            padding: 4rem 0;
-        }
-
-        .polaroid {
-            background: #ffffff;
-            padding: 15px 15px 60px 15px;
-            border-radius: 2px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-            width: 300px;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-        }
-
-        .polaroid:nth-child(1) { transform: rotate(-5deg); }
-        .polaroid:nth-child(2) { transform: rotate(3deg) translateY(20px); }
+        .scrapbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; width: 100%; margin: 1.5rem 0; }
+        .polaroid { background: #FFFFFF; padding: 14px 14px 48px 14px; border-radius: 4px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52); transition: 0.35s; }
+        .polaroid:nth-child(1) { transform: rotate(-3deg); }
+        .polaroid:nth-child(2) { transform: rotate(2.5deg); }
         .polaroid:nth-child(3) { transform: rotate(-2deg); }
+        .polaroid:nth-child(4) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.06) rotate(0deg); box-shadow: 0 24px 48px rgba(16, 185, 129, 0.38); z-index: 10; }
+        .photo-frame { width: 100%; aspect-ratio: 1 / 1; background: #0F294A; overflow: hidden; border-radius: 2px; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        .polaroid:hover {
-            transform: scale(1.05) rotate(0deg);
-            z-index: 10;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.7);
-        }
-
-        .photo-frame {
-            width: 100%;
-            height: 270px;
-            background-color: #f0f0f0;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        /* Style for the actual images once you add them */
-        .photo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: sepia(20%) contrast(110%);
-            transition: filter 0.4s ease;
-        }
-
-        .polaroid:hover .photo-frame img {
-            filter: sepia(0%) contrast(100%);
-        }
-
-        .photo-placeholder-text {
-            color: #999;
-            font-size: 0.9rem;
-            position: absolute;
-        }
-
-        .caption {
-            position: absolute;
-            bottom: 20px;
-            width: calc(100% - 30px);
-            text-align: center;
-            color: #333;
-            font-family: 'Alex Brush', cursive;
-            font-size: 1.8rem;
-        }
-
-        /* Letter Section */
-        .letter {
-            background: rgba(23, 42, 69, 0.7);
-            border: 1px solid rgba(143, 188, 143, 0.2);
-            border-radius: 20px;
-            padding: 4rem;
-            text-align: center;
-            max-width: 800px;
-            margin: 4rem auto;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-        }
-
-        .letter h2 {
-            font-family: 'Alex Brush', cursive;
-            font-size: 3rem;
-            color: var(--soft-green);
-            margin-bottom: 1.5rem;
-        }
-
-        .letter p {
-            font-size: 1.1rem;
-            line-height: 2;
-            color: #ccd6f6;
-            margin-bottom: 1.5rem;
-        }
-
-        /* Flower Decor */
-        .flower-decor {
-            font-size: 2rem;
-            margin-top: 2rem;
-            animation: pulse 2s infinite alternate;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 0.8; }
-            100% { transform: scale(1.1); opacity: 1; }
-        }
-
-        /* Canvas for magical dust */
-        canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            z-index: 9999;
-        }
+        .letter-card { background: rgba(15, 41, 74, 0.82); border: 2px solid rgba(110, 231, 183, 0.42); border-radius: 24px; padding: clamp(2rem, 5vw, 3.5rem); max-width: 780px; backdrop-filter: blur(14px); box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55); text-align: center; }
+        .letter-card p { font-size: clamp(1.1rem, 2.3vw, 1.25rem); font-weight: 700; line-height: 1.85; color: #F1F5F9; margin-bottom: 1.5rem; text-align: left;}
+        .signature { font-family: 'Pacifico', cursive; font-size: 1.9rem; color: var(--mint-glow); margin-top: 1.5rem; text-align: right; }
     </style>
 </head>
 <body>
 
-    <!-- Artistic Background Orbs -->
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
-
+    <div class="orb orb-3"></div>
     <canvas id="magicDust"></canvas>
 
-    <div class="container">
-        <section class="hero">
-            <h1>Happy Birthday, Tulip!</h1>
-            <p>To Veda: My childhood bestie, my favorite gossip partner, and without a doubt, <span class="highlight">one of the bestest friends I could ever have.</span></p>
-        </section>
+    <nav class="step-dots">
+        <div class="dot active" onclick="goToPage(1)" title="Birthday Cake"></div>
+        <div class="dot" onclick="goToPage(2)" title="Quick Question"></div>
+        <div class="dot" onclick="goToPage(3)" title="Memories 1"></div>
+        <div class="dot" onclick="goToPage(4)" title="Memories 2"></div>
+        <div class="dot" onclick="goToPage(5)" title="Birthday Letter"></div>
+    </nav>
 
-        <section class="scrapbook">
-            <!-- Polaroid 1 -->
-            <div class="polaroid">
-                <div class="photo-frame">
-                    <span class="photo-placeholder-text">Drop photo1.jpg here</span>
-                    <!-- UNCOMMENT BELOW WHEN YOU HAVE THE PHOTO -->
-                    <!-- <img src="photo1.jpg" alt="Childhood Memory"> -->
+    <!-- PAGE 1: Cake -->
+    <section id="page1" class="page active">
+        <h1>Happy 18th Birthday, Veda!</h1>
+        <p class="subtitle">Make a wish, Tulip... and tap the cake to blow out your candles! 🌷</p>
+
+        <div class="cake-wrapper" onclick="blowCandles()">
+            <div class="candles-row">
+                <div class="candle">
+                    <div class="flame" id="flame1"></div>
+                    <div class="wick"></div>
+                    <div class="candle-num">1</div>
                 </div>
-                <div class="caption">Since Day One</div>
-            </div>
-
-            <!-- Polaroid 2 -->
-            <div class="polaroid">
-                <div class="photo-frame">
-                    <span class="photo-placeholder-text">Drop photo2.jpg here</span>
-                    <!-- UNCOMMENT BELOW WHEN YOU HAVE THE PHOTO -->
-                    <!-- <img src="photo2.jpg" alt="Secrets"> -->
+                <div class="candle">
+                    <div class="flame" id="flame2"></div>
+                    <div class="wick"></div>
+                    <div class="candle-num">8</div>
                 </div>
-                <div class="caption">The Secret Keepers</div>
             </div>
+            <div class="cake-top"></div>
+            <div class="cake-bottom"></div>
+            <div class="cake-plate"></div>
+        </div>
+        <div class="wish-status" id="wishStatus">Tap the cake above 🎂</div>
 
-            <!-- Polaroid 3 -->
+        <div class="nav-group">
+            <button id="startBtn" class="btn btn-primary" onclick="goToPage(2)">Let's Go! ✨</button>
+        </div>
+    </section>
+
+    <!-- PAGE 2: Question -->
+    <section id="page2" class="page">
+        <h1>Quick Question, Veda...</h1>
+        <p class="subtitle">Are you ready to see why you're the bestest friend I could ever have? 🌷</p>
+        <div class="choice-arena">
+            <button class="btn btn-yes" onclick="goToPage(3)">YES! 💚</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+        <div class="nav-group">
+            <button class="btn btn-back" onclick="goToPage(1)">← Back</button>
+        </div>
+    </section>
+
+    <!-- PAGE 3: Scrapbook 1 -->
+    <section id="page3" class="page">
+        <h1>Our Memories, Veda 🌷</h1>
+        <p class="subtitle">Growing up with my favorite person</p>
+
+        <div class="scrapbook-grid">
             <div class="polaroid">
-                <div class="photo-frame">
-                    <span class="photo-placeholder-text">Drop photo3.jpg here</span>
-                    <!-- UNCOMMENT BELOW WHEN YOU HAVE THE PHOTO -->
-                    <!-- <img src="photo3.jpg" alt="Besties"> -->
-                </div>
-                <div class="caption">Forever Besties</div>
+                <div class="photo-frame"><img src="photo1.jpg" alt="Memory 1"></div>
             </div>
-        </section>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo2.jpg" alt="Memory 2"></div>
+            </div>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo3.jpg" alt="Memory 3"></div>
+            </div>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo4.jpg" alt="Memory 4"></div>
+            </div>
+        </div>
 
-        <section class="letter">
-            <h2>To My Favorite Person...</h2>
-            <p>I don't know what I'd do without our endless chats, the way we can share absolutely anything, and the fact that you just *get* me. From the playground to right now, having you by my side has made life so much brighter.</p>
-            <p>Thank you for being the most amazing, trustworthy, and hilarious friend. Here is to making a million more memories together and keeping each other's secrets safe forever.</p>
-            <div class="flower-decor">🌷 ✨ 🌷</div>
-        </section>
-    </div>
+        <div class="nav-group">
+            <button class="btn btn-back" onclick="goToPage(2)">← Back</button>
+            <button class="btn btn-primary" onclick="goToPage(4)">More Memories →</button>
+        </div>
+    </section>
 
-    <!-- Magical Dust Animation Script -->
+    <!-- PAGE 4: Scrapbook 2 -->
+    <section id="page4" class="page">
+        <h1>18 &amp; Unstoppable ✨</h1>
+        <p class="subtitle">Endless laughs &amp; secrets kept forever, Tulip</p>
+
+        <div class="scrapbook-grid">
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo5.jpg" alt="Memory 5"></div>
+            </div>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo6.jpg" alt="Memory 6"></div>
+            </div>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo7.jpg" alt="Memory 7"></div>
+            </div>
+            <div class="polaroid">
+                <div class="photo-frame"><img src="photo8.jpg" alt="Memory 8"></div>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <button class="btn btn-back" onclick="goToPage(3)">← Back</button>
+            <button class="btn btn-primary" onclick="goToPage(5)">Open Your Letter 💌</button>
+        </div>
+    </section>
+
+    <!-- PAGE 5: Letter -->
+    <section id="page5" class="page">
+        <h1>Tadaa! Happy 18th Birthday, Veda! 🌷</h1>
+        <div class="letter-card">
+            <p>Happy Birthday! 🎈 It’s crazy to think we’ve been best friends since we were kids, and somehow, you only mean more to me as the years go by. You are truly the bestest friend I could ever have in my life.</p>
+            <p>You are the one person in this world I know I can tell absolutely anything to without a second thought. Thank you for being my completely safe space, my most trusted confidant, and the person who can always, without fail, make me smile. I’m so lucky to have grown up with you. Have the best day ever!</p>
+            <div class="signature">Forever your best friend 💚💙</div>
+        </div>
+        <div class="nav-group">
+            <button class="btn btn-back" onclick="goToPage(4)">← Back</button>
+            <button class="btn btn-primary" onclick="fireConfetti()">More Confetti 🎉</button>
+        </div>
+    </section>
+
     <script>
+        let candlesBlown = false;
+
+        function blowCandles() {
+            if (candlesBlown) return;
+            candlesBlown = true;
+            document.getElementById('flame1').classList.add('out');
+            document.getElementById('flame2').classList.add('out');
+            document.getElementById('wishStatus').textContent = 'Wish made! ✨ Ready for your surprise?';
+            document.getElementById('startBtn').style.display = 'inline-flex';
+            fireConfetti();
+        }
+
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('page' + pageNumber).classList.add('active');
+            document.querySelectorAll('.dot').forEach((dot, idx) => {
+                dot.classList.toggle('active', idx + 1 === pageNumber);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (pageNumber === 5) fireConfetti();
+        }
+
+        const noBtn = document.getElementById('noBtn');
+        const noMessages = ["Nice try! 😜", "Wrong button, Tulip! 🌷", "Not an option! 😂", "Click YES! 💚"];
+        let noCount = 0;
+
+        function dodgeButton() {
+            const offsetX = (Math.random() * 220) - 110;
+            const offsetY = (Math.random() * 120) - 60;
+            noBtn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+            noBtn.textContent = noMessages[noCount % noMessages.length];
+            noCount++;
+        }
+
+        noBtn.addEventListener('mouseover', dodgeButton);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodgeButton(); });
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeButton(); });
+
+        function fireConfetti() {
+            if (typeof confetti !== 'function') return;
+            confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#10B981', '#34D399', '#38BDF8', '#1D4ED8', '#FDE047'] });
+        }
+
         const canvas = document.getElementById('magicDust');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
 
-        const particles = [];
-        const colors = ['#8FBC8F', '#48D1CC', '#ffffff']; // Greens, blues, and white
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2.5 + 0.5;
-                this.speedX = Math.random() * 1 - 0.5;
-                this.speedY = Math.random() * 1 - 0.5;
-                this.color = colors[Math.floor(Math.random() * colors.length)];
-            }
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-                if (this.size > 0.2) this.size -= 0.005;
-                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-            }
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
+        const particles = Array.from({length: 60}, () => createParticle());
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 0.5, speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5, alpha: Math.random() * 0.5 + 0.1
+            };
         }
 
-        function init() {
-            for (let i = 0; i < 100; i++) {
-                particles.push(new Particle());
-            }
-        }
-
-        function animate() {
+        function animateDust() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-                // Respawn tiny particles to keep the magic alive
-                if (particles[i].size <= 0.2) {
-                    particles.splice(i, 1);
-                    particles.push(new Particle());
-                }
-            }
-            requestAnimationFrame(animate);
+            ctx.fillStyle = '#6EE7B7';
+            particles.forEach(p => {
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) Object.assign(p, createParticle());
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            });
+            requestAnimationFrame(animateDust);
         }
-
-        init();
-        animate();
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
+        animateDust();
     </script>
 </body>
 </html>
